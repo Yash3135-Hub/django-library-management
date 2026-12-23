@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ book.title }} - Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">📚 Library System</a>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-sm">← Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="row bg-white p-4 shadow-sm rounded mb-4">
+            <div class="col-md-4 text-center">
+                {% if book.image_url %}
+                    <img src="{{ book.image_url }}" alt="{{ book.title }}" class="img-fluid rounded" style="max-height: 300px;">
+                {% else %}
+                    <div class="bg-secondary text-white p-5 rounded">No Image</div>
+                {% endif %}
+            </div>
+            <div class="col-md-8">
+                <h2 class="fw-bold">{{ book.title }}</h2>
+                <p class="text-muted mb-1">Author: <strong>{{ book.author }}</strong></p>
+                <p class="text-muted mb-1">Category: <strong>{{ book.category.name }}</strong></p>
+                <h4 class="text-success fw-bold my-3">₹{{ book.price }}</h4>
+                <p>{{ book.description }}</p>
+                
+                <div class="mb-3">
+                    <span class="fs-5 fw-bold text-warning">★ {{ avg_rating }} / 5</span>
+                    <span class="text-muted">({{ reviews.count }} reviews)</span>
+                </div>
+
+                <a href="{% url 'add_to_cart' book.id %}" class="btn btn-primary">Add to Cart</a>
+            </div>
+        </div>
+
+        <!-- Reviews Section -->
+        <div class="bg-white p-4 shadow-sm rounded">
+            <h4 class="fw-bold mb-3">Customer Reviews</h4>
+
+            {% if has_purchased %}
+                <div class="card p-3 mb-4 bg-light border-0">
+                    <h5 class="fw-bold">{% if user_review %}Edit Your Review{% else %}Write a Review{% endif %}</h5>
+                    <form method="POST" action="{% url 'add_review' book.id %}">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <label class="form-label">Rating</label>
+                            <select name="rating" class="form-select w-auto" required>
+                                <option value="5" {% if user_review.rating == 5 %}selected{% endif %}>5 - Excellent</option>
+                                <option value="4" {% if user_review.rating == 4 %}selected{% endif %}>4 - Good</option>
+                                <option value="3" {% if user_review.rating == 3 %}selected{% endif %}>3 - Average</option>
+                                <option value="2" {% if user_review.rating == 2 %}selected{% endif %}>2 - Poor</option>
+                                <option value="1" {% if user_review.rating == 1 %}selected{% endif %}>1 - Terrible</option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Comment</label>
+                            <textarea name="comment" class="form-control" rows="3" required>{% if user_review %}{{ user_review.comment }}{% endif %}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-sm">Submit Review</button>
+                    </form>
+                </div>
+            {% endif %}
+
+            {% if reviews %}
+                {% for review in reviews %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold mb-1">{{ review.user.username }} <span class="text-warning">({{ review.rating }}★)</span></h6>
+                        <small class="text-muted">{{ review.created_at|date:"d M Y" }}</small>
+                    </div>
+                    <p class="mb-1">{{ review.comment }}</p>
+                    {% if review.user == request.user %}
+                        <div class="mt-1">
+                            <a href="{% url 'edit_review' review.id %}" class="text-primary text-decoration-none small me-2">Edit</a>
+                            <a href="{% url 'delete_review' review.id %}" class="text-danger text-decoration-none small">Delete</a>
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No reviews yet. Be the first to review after purchasing!</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

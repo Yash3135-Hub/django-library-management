@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cancel Order - Library System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center min-vh-100">
+    <div class="card p-4 shadow-sm" style="max-width: 500px; width: 100%;">
+        <h4 class="fw-bold text-danger mb-3">Confirm Order Cancellation</h4>
+        <p>Are you sure you want to cancel Order <strong>{{ order.order_id }}</strong>?</p>
+        <p class="text-muted">Total Amount: ₹{{ order.total_amount }} | Payment: {{ order.get_payment_method_display }}</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Reason for Cancellation</label>
+                <textarea name="reason" class="form-control" rows="3" required placeholder="Tell us why you are cancelling..."></textarea>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'my_orders' %}" class="btn btn-secondary">Go Back</a>
+                <button type="submit" class="btn btn-danger">Confirm Cancellation</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

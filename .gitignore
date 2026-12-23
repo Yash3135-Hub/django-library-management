@@ -1,0 +1,18 @@
+﻿# Byte-compiled / virtual environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+env/
+
+# Django & secrets
+*.log
+.env
+db.sqlite3
+local_settings.py
+
+# Media / IDE
+/media/
+.vscode/
+.idea/

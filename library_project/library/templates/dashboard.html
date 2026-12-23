@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .navbar-brand {
+            font-weight: bold;
+        }
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .table td, .table th {
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        .btn-add-cart {
+            white-space: nowrap;
+            padding: 6px 16px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        .book-title-link {
+            text-decoration: none;
+            color: #0d6efd;
+            font-weight: bold;
+        }
+        .book-title-link:hover {
+            text-decoration: underline;
+            color: #0a58ca;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar Header -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">📚 Library System</a>
+            <div class="d-flex align-items-center gap-3">
+                <!-- My Orders Link -->
+                <a href="{% url 'my_orders' %}" class="btn btn-outline-info text-white">📦 My Orders</a>
+                
+                <!-- NEW: Wishlist Navbar Link -->
+                <a href="{% url 'wishlist_view' %}" class="btn btn-outline-danger text-white">❤️ Wishlist</a>
+                
+                <a href="{% url 'cart_view' %}" class="btn btn-outline-light position-relative">
+                    🛒 My Cart
+                    {% if cart_count > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            {{ cart_count }}
+                        </span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'logout' %}" class="btn btn-danger btn-sm">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container my-5">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card p-4">
+            <h4 class="mb-4 text-primary fw-bold">Available Books in Library</h4>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>ISBN</th>
+                            <th>Price</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'book_detail' book.id %}" class="book-title-link">
+                                    {{ book.title }}
+                                </a>
+                            </td>
+                            <td class="text-secondary">{{ book.author }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ book.category }}</span></td>
+                            <td class="text-muted">{{ book.ISBN }}</td>
+                            <td class="fw-bold text-success">₹{{ book.price }}</td>
+                            <td class="text-center">
+                                <!-- NEW: Wishlist Toggle Button -->
+                                <a href="{% url 'toggle_wishlist' book.id %}" class="btn btn-outline-danger btn-sm me-1" title="Add to Wishlist">
+                                    ❤️
+                                </a>
+                                <a href="{% url 'book_detail' book.id %}" class="btn btn-outline-secondary btn-sm me-1">
+                                    View Details
+                                </a>
+                                <a href="{% url 'add_to_cart' book.id %}" class="btn btn-primary btn-sm btn-add-cart">
+                                    + Add to Cart
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No books available right now.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

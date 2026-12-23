@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout - Library System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .book-img { width: 50px; height: 65px; object-fit: cover; border-radius: 4px; }
+        .card { border: none; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">📚 Library System</a>
+            <a href="{% url 'cart_view' %}" class="btn btn-outline-light btn-sm">← Back to Cart</a>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <h3 class="mb-4 text-primary fw-bold">Checkout</h3>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="row">
+                <!-- Delivery Details -->
+                <div class="col-md-7 mb-4">
+                    <div class="card p-4">
+                        <h5 class="fw-bold mb-3">📍 Delivery Details</h5>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Full Name</label>
+                            <input type="text" name="full_name" class="form-control" required placeholder="John Doe">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Mobile Number</label>
+                            <input type="tel" name="phone_number" class="form-control" required placeholder="9876543210">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Delivery Address</label>
+                            <textarea name="address" class="form-control" rows="3" required placeholder="House/Flat No., Street, Area"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">City</label>
+                                <input type="text" name="city" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Pincode</label>
+                                <input type="text" name="pincode" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold mt-4 mb-3">💳 Payment Method</h5>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="payment_method" id="cod" value="COD" checked>
+                            <label class="form-check-label fw-semibold" for="cod">Cash on Delivery (COD)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment_method" id="online" value="ONLINE">
+                            <label class="form-check-label fw-semibold" for="online">Online Payment (Razorpay / UPI / Cards)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cart Summary -->
+                <div class="col-md-5">
+                    <div class="card p-4">
+                        <h5 class="fw-bold mb-3">🛍️ Order Summary</h5>
+                        <ul class="list-group list-group-flush mb-3">
+                            {% for item in cart_items %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if item.book.image_url %}
+                                        <img src="{{ item.book.image_url }}" class="book-img" alt="{{ item.book.title }}">
+                                    {% else %}
+                                        <img src="https://via.placeholder.com/50x65" class="book-img" alt="No image">
+                                    {% endif %}
+                                    <div>
+                                        <h6 class="my-0">{{ item.book.title }}</h6>
+                                        <small class="text-muted">Qty: {{ item.quantity }} × ₹{{ item.book.price }}</small>
+                                    </div>
+                                </div>
+                                <span class="fw-bold">₹{{ item.subtotal }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <h5 class="fw-bold mb-0">Total Payable Amount:</h5>
+                            <h4 class="fw-bold text-success mb-0">₹{{ total_amount }}</h4>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-4 fw-bold">Place Order</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

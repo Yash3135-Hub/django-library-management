@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart - Library Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .book-img {
+            width: 60px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+        .table td, .table th {
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">📚 Library System</a>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-sm">← Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <!-- Messages/Alerts Section -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card p-4">
+            <h4 class="mb-4 text-primary fw-bold">🛒 Shopping Cart</h4>
+
+            {% if cart_items %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Book Image</th>
+                            <th>Title</th>
+                            <th>Price</th>
+                            <th class="text-center">Quantity</th>
+                            <th>Subtotal</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart_items %}
+                        <tr>
+                            <!-- 1. Book Image -->
+                            <td>
+                                {% if item.book.image_url %}
+                                    <img src="{{ item.book.image_url }}" alt="{{ item.book.title }}" class="book-img">
+                                {% else %}
+                                    <img src="https://via.placeholder.com/60x80?text=Book" alt="No Image" class="book-img">
+                                {% endif %}
+                            </td>
+
+                            <!-- 2. Book Title -->
+                            <td class="fw-bold">{{ item.book.title }}</td>
+
+                            <!-- 3. Price -->
+                            <td>₹{{ item.book.price }}</td>
+
+                            <!-- 4. Quantity (+ / − buttons) -->
+                            <td class="text-center">
+                                <div class="d-inline-flex align-items-center gap-2 border rounded p-1 bg-white">
+                                    <a href="{% url 'update_cart_quantity' item.id 'decrease' %}" class="btn btn-sm btn-outline-danger qty-btn">−</a>
+                                    <span class="fw-bold px-2">{{ item.quantity }}</span>
+                                    <a href="{% url 'update_cart_quantity' item.id 'increase' %}" class="btn btn-sm btn-outline-success qty-btn">+</a>
+                                </div>
+                            </td>
+
+                            <!-- 5. Subtotal (Price x Quantity) -->
+                            <td class="fw-bold text-success">₹{{ item.subtotal }}</td>
+
+                            <!-- 6. Remove Action -->
+                            <td class="text-center">
+                                <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-danger btn-sm">Remove</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Total Amount & Checkout Section -->
+            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                <h5 class="mb-0 fw-bold">Total Cart Amount: <span class="text-success">₹{{ total_amount }}</span></h5>
+                <a href="{% url 'checkout' %}" class="btn btn-success btn-lg px-4 fw-bold">Checkout</a>
+            </div>
+
+            {% else %}
+            <!-- Empty Cart View -->
+            <div class="text-center py-5">
+                <h5 class="text-muted">Your cart is currently empty.</h5>
+                <a href="{% url 'dashboard' %}" class="btn btn-primary mt-3">Browse Available Books</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Wishlist - Library System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">📚 Library System</a>
+            <div>
+                <a href="{% url 'cart_view' %}" class="btn btn-outline-light btn-sm me-2">🛒 My Cart</a>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-sm">← Back to Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h4 class="mb-4 text-primary fw-bold">❤️ My Wishlist</h4>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if wishlist_items %}
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                {% for item in wishlist_items %}
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold">
+                                <a href="{% url 'book_detail' item.book.id %}" class="text-decoration-none text-dark">
+                                    {{ item.book.title }}
+                                </a>
+                            </h5>
+                            <p class="text-muted mb-1">Author: {{ item.book.author }}</p>
+                            <h6 class="text-success fw-bold">₹{{ item.book.price }}</h6>
+                        </div>
+                        <div class="card-footer bg-white border-top-0 d-flex justify-content-between gap-2">
+                            <a href="{% url 'move_to_cart' item.id %}" class="btn btn-primary btn-sm w-100">
+                                🛒 Move to Cart
+                            </a>
+                            <a href="{% url 'remove_from_wishlist' item.id %}" class="btn btn-outline-danger btn-sm">
+                                Remove
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info text-center">Your wishlist is currently empty.</div>
+        {% endif %}
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
